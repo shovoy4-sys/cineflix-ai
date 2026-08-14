@@ -1,0 +1,6 @@
+{
+  "name": "CineFlix Movie Hub",
+  "description": "A dynamic movie portal synced live with an external admin panel via Firebase Firestore, supporting categories, hero banners, unlock timers, and real-time updates.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

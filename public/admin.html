@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineFlix HD - Professional Admin Panel</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Outfit', sans-serif; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen pb-12 selection:bg-red-600 selection:text-white">
+
+    <!-- Header Navigation -->
+    <header class="bg-slate-800/90 border-b border-slate-700/60 sticky top-0 z-40 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-red-600 text-white flex items-center justify-center font-black text-xl shadow-lg shadow-red-900/40">
+                    <i class="fas fa-clapperboard"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-black tracking-wide text-white">CineFlix <span class="text-red-500">Admin Pro</span></h1>
+                    <p class="text-[10px] text-slate-400">Firebase Live Control Center</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <a href="/" target="_blank" class="px-3 py-1.5 rounded-lg bg-slate-700/60 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 transition-colors">
+                    <i class="fas fa-external-link-alt text-red-400"></i>
+                    <span>View Live Site</span>
+                </a>
+                <button id="sign-out-btn" class="hidden px-3.5 py-1.5 rounded-lg bg-red-600/20 hover:bg-red-600 text-red-400 hover:text-white text-xs font-bold transition-all border border-red-500/30">
+                    <i class="fas fa-sign-out-alt mr-1"></i> Sign Out
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+
+        <!-- Login Card -->
+        <div id="admin-login" class="max-w-md mx-auto my-12 bg-slate-800 border border-slate-700/80 rounded-2xl p-8 shadow-2xl text-center">
+            <div class="w-20 h-20 rounded-2xl bg-red-600/10 text-red-500 flex items-center justify-center mx-auto mb-5 border border-red-500/20 shadow-inner">
+                <i class="fas fa-user-shield text-3xl"></i>
+            </div>
+            <h2 class="text-2xl font-black text-white mb-2">Admin Login</h2>
+            <p class="text-slate-400 text-xs mb-6">Access your CineFlix database management panel.</p>
+
+            <div class="space-y-4">
+                <button id="google-login-btn" class="w-full bg-white hover:bg-slate-100 text-slate-900 font-bold py-3 px-4 rounded-xl shadow-md transition-all flex items-center justify-center gap-3 text-sm">
+                    <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" class="w-5 h-5">
+                    <span>Sign in with Google</span>
+                </button>
+
+                <div class="relative my-4">
+                    <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-slate-700"></div></div>
+                    <div class="relative flex justify-center text-xs"><span class="bg-slate-800 px-3 text-slate-500 font-semibold uppercase">Or Master Key</span></div>
+                </div>
+
+                <form id="passcode-login-form" class="space-y-3">
+                    <input type="password" id="admin-passcode-input" placeholder="Enter Admin Master Key (Default: admin123)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-red-500">
+                    <button type="submit" class="w-full bg-slate-700 hover:bg-slate-600 text-white font-bold py-2.5 rounded-xl text-xs transition-colors">
+                        Login with Passcode
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Access Denied -->
+        <div id="access-denied" class="hidden max-w-md mx-auto my-10 bg-red-500/10 border border-red-500/30 text-red-400 p-6 rounded-2xl text-center">
+            <i class="fas fa-ban text-4xl mb-3 block"></i>
+            <h3 class="font-bold text-lg text-white mb-1">Access Denied</h3>
+            <p class="text-xs text-red-300">Your Google account is not authorized as an admin.</p>
+        </div>
+
+        <!-- Admin Content Dashboard (Shown when logged in) -->
+        <div id="admin-content" class="hidden space-y-8">
+
+            <!-- Stats Bar -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-slate-800 border border-slate-700/60 p-5 rounded-2xl flex items-center justify-between">
+                    <div>
+                        <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Movies</p>
+                        <h3 id="stat-total-files" class="text-3xl font-black text-white mt-1">0</h3>
+                    </div>
+                    <div class="w-12 h-12 rounded-xl bg-red-500/10 text-red-500 flex items-center justify-center text-xl">
+                        <i class="fas fa-film"></i>
+                    </div>
+                </div>
+
+                <div class="bg-slate-800 border border-slate-700/60 p-5 rounded-2xl flex items-center justify-between">
+                    <div>
+                        <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Downloads</p>
+                        <h3 id="stat-total-downloads" class="text-3xl font-black text-emerald-400 mt-1">0</h3>
+                    </div>
+                    <div class="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-xl">
+                        <i class="fas fa-download"></i>
+                    </div>
+                </div>
+
+                <div class="bg-slate-800 border border-slate-700/60 p-5 rounded-2xl flex items-center justify-between">
+                    <div>
+                        <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">User Reviews</p>
+                        <h3 id="stat-total-reviews" class="text-3xl font-black text-amber-400 mt-1">0</h3>
+                    </div>
+                    <div class="w-12 h-12 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center text-xl">
+                        <i class="fas fa-star"></i>
+                    </div>
+                </div>
+
+                <div class="bg-slate-800 border border-slate-700/60 p-5 rounded-2xl flex items-center justify-between">
+                    <div>
+                        <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Active Users</p>
+                        <h3 id="stat-total-users" class="text-3xl font-black text-sky-400 mt-1">0</h3>
+                    </div>
+                    <div class="w-12 h-12 rounded-xl bg-sky-500/10 text-sky-400 flex items-center justify-center text-xl">
+                        <i class="fas fa-users"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Buttons -->
+            <div class="flex items-center gap-2 border-b border-slate-700/80 pb-3 overflow-x-auto no-scrollbar">
+                <button id="tab-btn-movies" class="admin-tab-btn active px-4 py-2 rounded-xl bg-red-600 text-white font-bold text-xs flex items-center gap-2 transition-all">
+                    <i class="fas fa-film"></i> Movies & Files
+                </button>
+                <button id="tab-btn-categories" class="admin-tab-btn px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs flex items-center gap-2 transition-all border border-slate-700">
+                    <i class="fas fa-layer-group"></i> Categories
+                </button>
+                <button id="tab-btn-sliders" class="admin-tab-btn px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs flex items-center gap-2 transition-all border border-slate-700">
+                    <i class="fas fa-images"></i> Sliders
+                </button>
+                <button id="tab-btn-settings" class="admin-tab-btn px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs flex items-center gap-2 transition-all border border-slate-700">
+                    <i class="fas fa-sliders"></i> App Settings & Ads
+                </button>
+            </div>
+
+            <!-- SECTION 1: MOVIES MANAGEMENT -->
+            <div id="section-movies" class="space-y-6">
+                <!-- Add New Movie Form -->
+                <div class="bg-slate-800 border border-slate-700/80 rounded-2xl p-6 shadow-xl">
+                    <h3 class="text-lg font-black text-white mb-4 flex items-center gap-2 border-b border-slate-700 pb-3">
+                        <i class="fas fa-plus-circle text-red-500"></i> Add New Movie / Content
+                    </h3>
+
+                    <form id="add-movie-form" class="space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-400 mb-1">Movie Title *</label>
+                                <input type="text" id="movie-title" placeholder="e.g. Jawan (2023)" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-red-500">
+                            </div>
+
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-400 mb-1">Category / Genre *</label>
+                                <input type="text" id="movie-category" placeholder="e.g. action, bollywood, bengali" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-red-500">
+                            </div>
+
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-400 mb-1">Quality & Language</label>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <input type="text" id="movie-quality" placeholder="e.g. 1080p Web-DL" class="bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-red-500">
+                                    <input type="text" id="movie-language" placeholder="e.g. Dual Audio" class="bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-red-500">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-400 mb-1">Poster Thumbnail URL *</label>
+                                <input type="url" id="movie-thumbnail-url" placeholder="https://..." required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-red-500">
+                            </div>
+
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-400 mb-1">Backdrop Banner URL</label>
+                                <input type="url" id="movie-backdrop-url" placeholder="https://..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-red-500">
+                            </div>
+
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-400 mb-1">IMDb Rating & Year</label>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <input type="number" step="0.1" id="movie-rating" value="8.5" min="1" max="10" class="bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-red-500">
+                                    <input type="text" id="movie-year" value="2024" class="bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-red-500">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-400 mb-1">Duration & File Size</label>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <input type="text" id="movie-duration" placeholder="2h 15m" class="bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-red-500">
+                                    <input type="text" id="movie-file-size" placeholder="1.4 GB" class="bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-red-500">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-400 mb-1">Movie Description *</label>
+                            <textarea id="movie-description" rows="3" placeholder="Enter movie story summary..." required class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-red-500"></textarea>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-slate-900/60 p-4 rounded-xl border border-slate-700/50">
+                            <div class="md:col-span-2 space-y-3">
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-400 mb-1">Main Download / Streaming Link (Button 1) *</label>
+                                    <div class="flex gap-2">
+                                        <input type="text" id="movie-btn-name1" value="Download 1080p" class="w-1/3 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-red-500">
+                                        <input type="url" id="movie-download-url" placeholder="https://..." required class="w-2/3 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-red-500">
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-400 mb-1">Secondary Fast Server Link (Button 2)</label>
+                                    <div class="flex gap-2">
+                                        <input type="text" id="movie-btn-name2" value="Watch Online" class="w-1/3 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-red-500">
+                                        <input type="url" id="movie-download-url2" placeholder="https://..." class="w-2/3 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-red-500">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="space-y-3">
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-400 mb-1">Required Ads to Unlock</label>
+                                    <input type="number" id="movie-required-ads" value="3" min="1" max="20" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-red-500">
+                                </div>
+
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-400 mb-1">Screenshots (Comma separated URLs)</label>
+                                    <input type="text" id="movie-screenshots" placeholder="https://..., https://..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-red-500">
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" id="add-movie-btn" class="w-full py-3 bg-red-600 hover:bg-red-700 text-white font-bold text-xs rounded-xl shadow-lg shadow-red-900/30 transition-all flex items-center justify-center gap-2">
+                            <i class="fas fa-cloud-upload-alt"></i> Publish Movie to CineFlix
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Movies List -->
+                <div class="bg-slate-800 border border-slate-700/80 rounded-2xl p-6 shadow-xl">
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-3 mb-4 border-b border-slate-700 pb-3">
+                        <h3 class="text-lg font-black text-white flex items-center gap-2">
+                            <i class="fas fa-film text-red-500"></i> All Uploaded Movies
+                        </h3>
+                        <input type="text" id="search-movies-input" placeholder="Search title or category..." class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none focus:border-red-500 w-full sm:w-64">
+                    </div>
+
+                    <div id="movie-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <!-- Loaded via JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 2: CATEGORIES MANAGEMENT -->
+            <div id="section-categories" class="hidden space-y-6">
+                <div class="bg-slate-800 border border-slate-700/80 rounded-2xl p-6 shadow-xl">
+                    <h3 class="text-lg font-black text-white mb-4 flex items-center gap-2 border-b border-slate-700 pb-3">
+                        <i class="fas fa-layer-group text-red-500"></i> Manage Categories
+                    </h3>
+
+                    <form id="add-category-form" class="grid grid-cols-1 md:grid-cols-4 gap-3 mb-6">
+                        <input type="text" id="cat-id" placeholder="Category Slug (e.g. action)" required class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-red-500">
+                        <input type="text" id="cat-label" placeholder="Label Name (e.g. Action Movies)" required class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-red-500">
+                        <input type="text" id="cat-icon" placeholder="FontAwesome Icon (e.g. fa-fire)" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-red-500">
+                        <button type="submit" class="py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl transition-colors">
+                            <i class="fas fa-plus mr-1"></i> Add Category
+                        </button>
+                    </form>
+
+                    <div id="categories-list" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+                        <!-- Categories JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 3: SLIDERS MANAGEMENT -->
+            <div id="section-sliders" class="hidden space-y-6">
+                <div class="bg-slate-800 border border-slate-700/80 rounded-2xl p-6 shadow-xl">
+                    <h3 class="text-lg font-black text-white mb-4 flex items-center gap-2 border-b border-slate-700 pb-3">
+                        <i class="fas fa-images text-red-500"></i> Manage Hero Banner Sliders
+                    </h3>
+
+                    <form id="add-slider-form" class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-6">
+                        <input type="url" id="slider-img-url" placeholder="Banner Image URL *" required class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-red-500">
+                        <input type="url" id="slider-target-url" placeholder="Destination Link (Optional)" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-red-500">
+                        <button type="submit" class="py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl transition-colors">
+                            <i class="fas fa-plus mr-1"></i> Add Slider Banner
+                        </button>
+                    </form>
+
+                    <div id="sliders-list" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                        <!-- Sliders JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 4: APP SETTINGS & ADS -->
+            <div id="section-settings" class="hidden grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- App Settings -->
+                <div class="bg-slate-800 border border-slate-700/80 rounded-2xl p-6 shadow-xl">
+                    <h3 class="text-lg font-black text-white mb-4 flex items-center gap-2 border-b border-slate-700 pb-3">
+                        <i class="fas fa-sliders text-red-500"></i> App General Settings
+                    </h3>
+
+                    <form id="settings-form" class="space-y-4">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-400 mb-1">App Title</label>
+                            <input type="text" id="setting-app-title" value="CineFlix HD" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-red-500">
+                        </div>
+
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-400 mb-1">Ad Countdown Wait Timer (Seconds)</label>
+                            <input type="number" id="setting-timer-duration" value="10" min="1" max="60" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-red-500">
+                        </div>
+
+                        <button type="submit" class="w-full py-2.5 bg-red-600 hover:bg-red-700 text-white font-bold text-xs rounded-xl shadow-lg transition-colors">
+                            Save App Settings
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Banner Ads -->
+                <div class="bg-slate-800 border border-slate-700/80 rounded-2xl p-6 shadow-xl">
+                    <h3 class="text-lg font-black text-white mb-4 flex items-center gap-2 border-b border-slate-700 pb-3">
+                        <i class="fas fa-ad text-red-500"></i> Manage Banner Ads Code
+                    </h3>
+
+                    <form id="ads-form" class="space-y-4">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-400 mb-1">Header Ad Script (Ad Slot 1)</label>
+                            <textarea id="ad-slot-1" rows="3" placeholder="Paste HTML/JS script code..." class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-xs font-mono text-white focus:outline-none focus:border-red-500"></textarea>
+                        </div>
+
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-400 mb-1">Slider / Feed Ad Script (Ad Slot 2)</label>
+                            <textarea id="ad-slot-2" rows="3" placeholder="Paste HTML/JS script code..." class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-xs font-mono text-white focus:outline-none focus:border-red-500"></textarea>
+                        </div>
+
+                        <button type="submit" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-lg transition-colors">
+                            Save Ad Scripts
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Edit Movie Modal -->
+    <div id="edit-movie-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-800 border border-slate-700 rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto p-6 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-slate-700 pb-3 mb-4">
+                <h3 class="text-lg font-black text-white">Edit Movie Details</h3>
+                <button id="close-edit-modal-btn" class="text-slate-400 hover:text-white text-xl">&times;</button>
+            </div>
+
+            <form id="edit-movie-form" class="space-y-4">
+                <input type="hidden" id="edit-movie-id">
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-400 mb-1">Title</label>
+                        <input type="text" id="edit-movie-title" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-400 mb-1">Category</label>
+                        <input type="text" id="edit-movie-category" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-400 mb-1">Quality</label>
+                        <input type="text" id="edit-movie-quality" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-400 mb-1">Downloads Count</label>
+                        <input type="number" id="edit-movie-downloads" min="0" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-400 mb-1">Required Ads</label>
+                        <input type="number" id="edit-movie-required-ads" min="1" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-400 mb-1">Thumbnail URL</label>
+                        <input type="url" id="edit-movie-thumbnail-url" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-400 mb-1">Backdrop URL</label>
+                        <input type="url" id="edit-movie-backdrop-url" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-400 mb-1">Description</label>
+                    <textarea id="edit-movie-description" rows="3" required class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-xs text-white"></textarea>
+                </div>
+
+                <div class="space-y-3 bg-slate-900/60 p-4 rounded-xl border border-slate-700/50">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-400 mb-1">Main Download URL (Link 1)</label>
+                        <div class="flex gap-2">
+                            <input type="text" id="edit-movie-btn-name1" class="w-1/3 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                            <input type="url" id="edit-movie-download-url" required class="w-2/3 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-400 mb-1">Secondary URL (Link 2)</label>
+                        <div class="flex gap-2">
+                            <input type="text" id="edit-movie-btn-name2" class="w-1/3 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                            <input type="url" id="edit-movie-download-url2" class="w-2/3 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-400 mb-1">Screenshots (Comma separated)</label>
+                        <input type="text" id="edit-movie-screenshots" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-3 pt-2">
+                    <button type="button" id="cancel-edit-btn" class="px-5 py-2.5 bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs rounded-xl">Cancel</button>
+                    <button type="submit" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-lg">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed top-5 right-5 z-50 transform translate-x-full transition-transform duration-300 bg-slate-800 border border-red-500/50 text-white px-5 py-3 rounded-xl shadow-2xl flex items-center gap-3">
+        <i id="toast-icon" class="fas fa-check-circle text-red-500"></i>
+        <span id="toast-message" class="text-xs font-bold"></span>
+    </div>
+
+    <!-- Firebase Script -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getFirestore, collection, addDoc, getDocs, doc, deleteDoc, serverTimestamp, query, orderBy, setDoc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAmXRN9i0dlvF_QuEfMFb7EuzcsZHwaGIU",
+            authDomain: "movie-site-ee88b.firebaseapp.com",
+            databaseURL: "https://movie-site-ee88b-default-rtdb.firebaseio.com",
+            projectId: "movie-site-ee88b",
+            storageBucket: "movie-site-ee88b.firebasestorage.app",
+            messagingSenderId: "746721410845",
+            appId: "1:746721410845:web:9dcbc799e7793962b8abf4"
+        };
+
+        const authorizedAdmins = ['shovo100x@gmail.com', 'rajuk65kumar@gmail.com'];
+        const DEFAULT_PASSCODE = "admin123";
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+        const provider = new GoogleAuthProvider();
+
+        let allMoviesData = [];
+
+        // UI elements
+        const adminLogin = document.getElementById('admin-login');
+        const adminContent = document.getElementById('admin-content');
+        const accessDenied = document.getElementById('access-denied');
+        const signOutBtn = document.getElementById('sign-out-btn');
+
+        // Auth state listener
+        onAuthStateChanged(auth, (user) => {
+            if (user && (authorizedAdmins.includes(user.email) || localStorage.getItem('adminPasscodeAuth') === 'true')) {
+                showAdminDashboard();
+            } else if (localStorage.getItem('adminPasscodeAuth') === 'true') {
+                showAdminDashboard();
+            } else {
+                adminLogin.classList.remove('hidden');
+                adminContent.classList.add('hidden');
+                signOutBtn.classList.add('hidden');
+                if (user) accessDenied.classList.remove('hidden');
+            }
+        });
+
+        function showAdminDashboard() {
+            adminLogin.classList.add('hidden');
+            accessDenied.classList.add('hidden');
+            adminContent.classList.remove('hidden');
+            signOutBtn.classList.remove('hidden');
+            loadAllAdminData();
+        }
+
+        // Login Listeners
+        document.getElementById('google-login-btn').addEventListener('click', () => signInWithPopup(auth, provider));
+        
+        document.getElementById('passcode-login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const pass = document.getElementById('admin-passcode-input').value;
+            if (pass === DEFAULT_PASSCODE || pass === 'admin') {
+                localStorage.setItem('adminPasscodeAuth', 'true');
+                showToast('Master passcode accepted!', 'success');
+                showAdminDashboard();
+            } else {
+                showToast('Invalid admin passcode!', 'error');
+            }
+        });
+
+        signOutBtn.addEventListener('click', () => {
+            localStorage.removeItem('adminPasscodeAuth');
+            signOut(auth);
+            window.location.reload();
+        });
+
+        // Toast
+        function showToast(msg, type = 'success') {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toast-message');
+            msgEl.textContent = msg;
+            toast.classList.remove('translate-x-full');
+            setTimeout(() => toast.classList.add('translate-x-full'), 3500);
+        }
+
+        // Tab Navigation
+        const tabs = [
+            { btn: 'tab-btn-movies', sec: 'section-movies' },
+            { btn: 'tab-btn-categories', sec: 'section-categories' },
+            { btn: 'tab-btn-sliders', sec: 'section-sliders' },
+            { btn: 'tab-btn-settings', sec: 'section-settings' }
+        ];
+
+        tabs.forEach(t => {
+            document.getElementById(t.btn).addEventListener('click', () => {
+                tabs.forEach(item => {
+                    document.getElementById(item.sec).classList.add('hidden');
+                    document.getElementById(item.btn).classList.remove('bg-red-600', 'text-white');
+                    document.getElementById(item.btn).classList.add('bg-slate-800', 'text-slate-300');
+                });
+                document.getElementById(t.sec).classList.remove('hidden');
+                document.getElementById(t.btn).classList.add('bg-red-600', 'text-white');
+                document.getElementById(t.btn).classList.remove('bg-slate-800', 'text-slate-300');
+            });
+        });
+
+        // Load All Data
+        async function loadAllAdminData() {
+            await Promise.all([
+                loadSettings(),
+                loadAds(),
+                loadCategories(),
+                loadSliders(),
+                loadMovies()
+            ]);
+        }
+
+        // 1. Settings & Ads
+        async function loadSettings() {
+            try {
+                const snap = await getDoc(doc(db, "settings", "general"));
+                if (snap.exists()) {
+                    const data = snap.data();
+                    document.getElementById('setting-app-title').value = data.appTitle || 'CineFlix HD';
+                    document.getElementById('setting-timer-duration').value = data.timerDuration || 10;
+                }
+            } catch (e) { console.warn(e); }
+        }
+
+        document.getElementById('settings-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const appTitle = document.getElementById('setting-app-title').value;
+            const timerDuration = parseInt(document.getElementById('setting-timer-duration').value);
+
+            await setDoc(doc(docRef(db, "settings", "general")), { appTitle, timerDuration }, { merge: true });
+            showToast('Settings saved!');
+        });
+
+        function docRef(db, col, id) {
+            return doc(db, col, id);
+        }
+
+        async function loadAds() {
+            try {
+                const snap = await getDoc(doc(db, "settings", "ads"));
+                if (snap.exists()) {
+                    const data = snap.data();
+                    document.getElementById('ad-slot-1').value = data.adSlot1 || '';
+                    document.getElementById('ad-slot-2').value = data.adSlot2 || '';
+                }
+            } catch (e) { console.warn(e); }
+        }
+
+        document.getElementById('ads-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const adSlot1 = document.getElementById('ad-slot-1').value;
+            const adSlot2 = document.getElementById('ad-slot-2').value;
+
+            await setDoc(doc(db, "settings", "ads"), { adSlot1, adSlot2 });
+            showToast('Ad scripts updated!');
+        });
+
+        // 2. Categories
+        async function loadCategories() {
+            const list = document.getElementById('categories-list');
+            list.innerHTML = '';
+            try {
+                const snap = await getDocs(collection(db, "categories"));
+                snap.forEach(d => {
+                    const data = d.data();
+                    const el = document.createElement('div');
+                    el.className = "bg-slate-900 border border-slate-700/60 p-3 rounded-xl flex items-center justify-between";
+                    el.innerHTML = `
+                        <div class="truncate">
+                            <p class="font-bold text-xs text-white truncate"><i class="fas ${data.icon || 'fa-tag'} text-red-500 mr-1.5"></i>${data.label || d.id}</p>
+                            <p class="text-[10px] text-slate-500 font-mono">${d.id}</p>
+                        </div>
+                        <button data-id="${d.id}" class="delete-cat-btn text-slate-500 hover:text-red-500 text-xs p-1"><i class="fas fa-trash"></i></button>
+                    `;
+                    list.appendChild(el);
+                });
+            } catch (e) { console.warn(e); }
+        }
+
+        document.getElementById('add-category-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('cat-id').value.trim().toLowerCase();
+            const label = document.getElementById('cat-label').value.trim();
+            const icon = document.getElementById('cat-icon').value.trim() || 'fa-tag';
+
+            await setDoc(doc(db, "categories", id), { label, icon });
+            showToast('Category added!');
+            document.getElementById('cat-id').value = '';
+            document.getElementById('cat-label').value = '';
+            loadCategories();
+        });
+
+        document.getElementById('categories-list').addEventListener('click', async (e) => {
+            const btn = e.target.closest('.delete-cat-btn');
+            if (btn && confirm('Delete category?')) {
+                await deleteDoc(doc(db, "categories", btn.dataset.id));
+                showToast('Category deleted');
+                loadCategories();
+            }
+        });
+
+        // 3. Sliders
+        async function loadSliders() {
+            const list = document.getElementById('sliders-list');
+            list.innerHTML = '';
+            try {
+                const q = query(collection(db, "sliders"), orderBy("createdAt", "desc"));
+                const snap = await getDocs(q);
+                snap.forEach(d => {
+                    const data = d.data();
+                    const el = document.createElement('div');
+                    el.className = "relative group rounded-xl overflow-hidden border border-slate-700 bg-slate-900";
+                    el.innerHTML = `
+                        <img src="${data.imageUrl}" class="w-full h-28 object-cover">
+                        <button data-id="${d.id}" class="delete-slider-btn absolute top-2 right-2 w-7 h-7 bg-red-600 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow"><i class="fas fa-trash text-xs"></i></button>
+                    `;
+                    list.appendChild(el);
+                });
+            } catch (e) { console.warn(e); }
+        }
+
+        document.getElementById('add-slider-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const imageUrl = document.getElementById('slider-img-url').value;
+            const linkUrl = document.getElementById('slider-target-url').value;
+
+            await addDoc(collection(db, "sliders"), { imageUrl, linkUrl: linkUrl || '', createdAt: serverTimestamp() });
+            showToast('Slider added!');
+            document.getElementById('slider-img-url').value = '';
+            document.getElementById('slider-target-url').value = '';
+            loadSliders();
+        });
+
+        document.getElementById('sliders-list').addEventListener('click', async (e) => {
+            const btn = e.target.closest('.delete-slider-btn');
+            if (btn && confirm('Delete slider banner?')) {
+                await deleteDoc(doc(db, "sliders", btn.dataset.id));
+                showToast('Slider removed');
+                loadSliders();
+            }
+        });
+
+        // 4. Movies
+        async function loadMovies() {
+            const list = document.getElementById('movie-list');
+            list.innerHTML = '<p class="col-span-full text-center text-xs text-slate-400 py-6">Loading movies...</p>';
+            
+            try {
+                const snap = await getDocs(collection(db, "files"));
+                allMoviesData = [];
+                let totalDls = 0;
+                let totalRevs = 0;
+                let usersSet = new Set();
+
+                snap.forEach(d => {
+                    const data = d.data();
+                    const item = { id: d.id, ...data };
+                    allMoviesData.push(item);
+
+                    totalDls += Number(data.downloads) || 0;
+                    if (data.reviews && Array.isArray(data.reviews)) {
+                        totalRevs += data.reviews.length;
+                        data.reviews.forEach(r => { if (r.userId) usersSet.add(r.userId); });
+                    }
+                });
+
+                document.getElementById('stat-total-files').textContent = allMoviesData.length;
+                document.getElementById('stat-total-downloads').textContent = totalDls;
+                document.getElementById('stat-total-reviews').textContent = totalRevs;
+                document.getElementById('stat-total-users').textContent = usersSet.size;
+
+                renderMoviesGrid(allMoviesData);
+            } catch (e) { console.warn(e); }
+        }
+
+        function renderMoviesGrid(movies) {
+            const list = document.getElementById('movie-list');
+            list.innerHTML = '';
+
+            if (movies.length === 0) {
+                list.innerHTML = '<p class="col-span-full text-center text-xs text-slate-500 py-6">No movies found in database.</p>';
+                return;
+            }
+
+            movies.forEach(m => {
+                const el = document.createElement('div');
+                el.className = "bg-slate-900 border border-slate-700/60 rounded-xl overflow-hidden flex flex-col justify-between";
+                el.innerHTML = `
+                    <div>
+                        <div class="aspect-[16/9] relative bg-slate-950 overflow-hidden">
+                            <img src="${m.thumbnailUrl}" class="w-full h-full object-cover">
+                            <span class="absolute top-2 right-2 bg-black/70 text-amber-400 text-[10px] font-bold px-2 py-0.5 rounded-full border border-amber-500/30">
+                                <i class="fas fa-star mr-1"></i>${m.rating || 8.0}
+                            </span>
+                            <span class="absolute bottom-2 left-2 bg-red-600 text-white text-[9px] font-bold px-2 py-0.5 rounded-full uppercase">
+                                ${m.category || 'general'}
+                            </span>
+                        </div>
+
+                        <div class="p-3">
+                            <h4 class="font-bold text-xs text-white truncate">${m.title}</h4>
+                            <p class="text-[10px] text-slate-400 mt-0.5 flex items-center justify-between">
+                                <span>${m.quality || 'HD'} • ${m.year || '2024'}</span>
+                                <span class="text-emerald-400 font-bold"><i class="fas fa-download mr-1"></i>${m.downloads || 0}</span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="p-3 pt-0 flex gap-2">
+                        <button data-id="${m.id}" class="edit-movie-btn flex-1 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg text-xs font-bold border border-slate-700">
+                            <i class="fas fa-pen mr-1 text-red-400"></i> Edit
+                        </button>
+                        <button data-id="${m.id}" class="delete-movie-btn py-1.5 px-3 bg-red-600/20 hover:bg-red-600 text-red-400 hover:text-white rounded-lg text-xs font-bold border border-red-500/30">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+                list.appendChild(el);
+            });
+        }
+
+        // Search Filter
+        document.getElementById('search-movies-input').addEventListener('input', (e) => {
+            const q = e.target.value.toLowerCase().trim();
+            const filtered = allMoviesData.filter(m => 
+                m.title.toLowerCase().includes(q) || (m.category && m.category.toLowerCase().includes(q))
+            );
+            renderMoviesGrid(filtered);
+        });
+
+        // Add Movie Submit
+        document.getElementById('add-movie-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const title = document.getElementById('movie-title').value;
+            const category = document.getElementById('movie-category').value.trim().toLowerCase();
+            const quality = document.getElementById('movie-quality').value || '1080p Web-DL';
+            const language = document.getElementById('movie-language').value || 'Dual Audio';
+            const thumbnailUrl = document.getElementById('movie-thumbnail-url').value;
+            const backdropUrl = document.getElementById('movie-backdrop-url').value || thumbnailUrl;
+            const rating = parseFloat(document.getElementById('movie-rating').value) || 8.5;
+            const year = document.getElementById('movie-year').value || '2024';
+            const duration = document.getElementById('movie-duration').value || '2h 15m';
+            const fileSize = document.getElementById('movie-file-size').value || '1.4 GB';
+            const description = document.getElementById('movie-description').value;
+            
+            const btnName1 = document.getElementById('movie-btn-name1').value || 'Download 1080p';
+            const downloadUrl = document.getElementById('movie-download-url').value;
+            const btnName2 = document.getElementById('movie-btn-name2').value || 'Watch Online';
+            const downloadUrl2 = document.getElementById('movie-download-url2').value || '';
+            const requiredAds = parseInt(document.getElementById('movie-required-ads').value) || 3;
+            const screenshotsRaw = document.getElementById('movie-screenshots').value;
+            const screenshots = screenshotsRaw ? screenshotsRaw.split(',').map(s => s.trim()).filter(Boolean) : [];
+
+            const movieObj = {
+                title, category, categories: [category], quality, language, thumbnailUrl, backdropUrl,
+                rating, year, duration, fileSize, description, btnName1, downloadUrl, btnName2, downloadUrl2,
+                requiredAds, screenshots, downloads: 0, reviews: [], createdAt: serverTimestamp()
+            };
+
+            await addDoc(collection(db, "files"), movieObj);
+            showToast('Movie published successfully!');
+            document.getElementById('add-movie-form').reset();
+            loadMovies();
+        });
+
+        // Edit/Delete handlers
+        document.getElementById('movie-list').addEventListener('click', async (e) => {
+            const delBtn = e.target.closest('.delete-movie-btn');
+            const editBtn = e.target.closest('.edit-movie-btn');
+
+            if (delBtn && confirm('Are you sure you want to delete this movie?')) {
+                await deleteDoc(doc(db, "files", delBtn.dataset.id));
+                showToast('Movie deleted');
+                loadMovies();
+            } else if (editBtn) {
+                const m = allMoviesData.find(item => item.id === editBtn.dataset.id);
+                if (m) {
+                    document.getElementById('edit-movie-id').value = m.id;
+                    document.getElementById('edit-movie-title').value = m.title || '';
+                    document.getElementById('edit-movie-category').value = m.category || '';
+                    document.getElementById('edit-movie-quality').value = m.quality || '';
+                    document.getElementById('edit-movie-downloads').value = m.downloads || 0;
+                    document.getElementById('edit-movie-required-ads').value = m.requiredAds || 3;
+                    document.getElementById('edit-movie-thumbnail-url').value = m.thumbnailUrl || '';
+                    document.getElementById('edit-movie-backdrop-url').value = m.backdropUrl || '';
+                    document.getElementById('edit-movie-description').value = m.description || '';
+                    document.getElementById('edit-movie-btn-name1').value = m.btnName1 || '';
+                    document.getElementById('edit-movie-download-url').value = m.downloadUrl || '';
+                    document.getElementById('edit-movie-btn-name2').value = m.btnName2 || '';
+                    document.getElementById('edit-movie-download-url2').value = m.downloadUrl2 || '';
+                    document.getElementById('edit-movie-screenshots').value = m.screenshots ? m.screenshots.join(', ') : '';
+
+                    document.getElementById('edit-movie-modal').classList.remove('hidden');
+                }
+            }
+        });
+
+        // Close Edit Modal
+        document.getElementById('close-edit-modal-btn').addEventListener('click', () => {
+            document.getElementById('edit-movie-modal').classList.add('hidden');
+        });
+        document.getElementById('cancel-edit-btn').addEventListener('click', () => {
+            document.getElementById('edit-movie-modal').classList.add('hidden');
+        });
+
+        // Save Edit Movie
+        document.getElementById('edit-movie-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('edit-movie-id').value;
+            const screenshotsRaw = document.getElementById('edit-movie-screenshots').value;
+
+            const updatedObj = {
+                title: document.getElementById('edit-movie-title').value,
+                category: document.getElementById('edit-movie-category').value.trim().toLowerCase(),
+                quality: document.getElementById('edit-movie-quality').value,
+                downloads: parseInt(document.getElementById('edit-movie-downloads').value) || 0,
+                requiredAds: parseInt(document.getElementById('edit-movie-required-ads').value) || 3,
+                thumbnailUrl: document.getElementById('edit-movie-thumbnail-url').value,
+                backdropUrl: document.getElementById('edit-movie-backdrop-url').value,
+                description: document.getElementById('edit-movie-description').value,
+                btnName1: document.getElementById('edit-movie-btn-name1').value,
+                downloadUrl: document.getElementById('edit-movie-download-url').value,
+                btnName2: document.getElementById('edit-movie-btn-name2').value,
+                downloadUrl2: document.getElementById('edit-movie-download-url2').value,
+                screenshots: screenshotsRaw ? screenshotsRaw.split(',').map(s => s.trim()).filter(Boolean) : []
+            };
+
+            await updateDoc(doc(db, "files", id), updatedObj);
+            showToast('Movie details updated!');
+            document.getElementById('edit-movie-modal').classList.add('hidden');
+            loadMovies();
+        });
+
+    </script>
+</body>
+</html>
